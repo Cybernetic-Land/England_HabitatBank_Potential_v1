@@ -1,125 +1,178 @@
-# 🌍 BNG Habitat Potential Analysis Tool
+# England Habitat Bank Potential Assessment Tool v1
 
-A Google Earth Engine (GEE) based tool for analyzing **Biodiversity Net Gain (BNG) Habitat Creation Potential** across England using comprehensive environmental data.
+A Google Earth Engine (GEE) powered interactive mapping tool for assessing **Biodiversity Net Gain (BNG)** habitat creation potential across England. This tool helps identify optimal locations for habitat banking by analyzing environmental constraints, agricultural land classification, and vegetation health trends.
 
-## 📊 Overview
+![Python](https://img.shields.io/badge/Python-3.10+-blue.svg)
+![GEE](https://img.shields.io/badge/Google%20Earth%20Engine-Enabled-green.svg)
+![License](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-This tool evaluates sites for habitat creation suitability using a **percentage-based scoring model (0-100%)** that combines three key factors:
+## 🌍 Overview
 
-### Scoring Model
-
-**Formula:** `(Location Points + Soil Points + Water Points) / 18 × 100`
-
-#### 1. 📍 Location Contribution (Max 10 pts, ~55%)
-- **Network Enhancement Zone 1:** 10 pts (~55% contribution) - Priority expansion zones
-- **Network Enhancement Zone 2 / Fragmentation Action Zone:** 7 pts (~39%) - Buffer/repair zones
-- **Restorable Habitat:** 5 pts (~28%) - High restoration potential
-- **Network Expansion Zone:** 4 pts (~22%) - Long-term connectivity
-- **Background/No Data:** 1 pt (~5%)
-
-#### 2. 🌱 Soil/Feasibility Contribution (Max 5 pts, ~28%)
-- **Grade 5 (Very Poor):** 5 pts (+28% boost) - Ideal for habitat
-- **Grade 4 (Poor):** 5 pts (+28% boost) - Ideal for habitat
-- **Grade 3 (Moderate):** 2 pts (+11%) - Moderate quality
-- **Grade 2 / Grade 1:** 0 pts (0%) - Best agricultural land, preserve
-- **Non-agricultural / Urban:** 0 pts (0%)
-
-#### 3. 💧 Strategic Water Bonus (Max 3 pts, ~17%)
-- **Distance < 50m to Chalk River:** 3 pts (+17% "cherry on top")
-- **Distance > 50m:** 0 pts (0%)
-
-### Color-Coded Results
-
-Sites are color-coded from warm (high potential) to cool (low potential):
-
-- 🟣 **Purple (≥83%):** Exceptional - Prime habitat creation sites
-- 🔴 **Red (67-83%):** Very High - Excellent opportunity
-- 🟠 **Orange (50-67%):** High - Good potential
-- 🟡 **Yellow (33-50%):** Moderate - Fair opportunity
-- 🟢 **Green (17-33%):** Low - Limited potential
-- 🔵 **Blue (0-17%):** Very Low - Minimal suitability
-
-## 🗂️ Data Sources
-
-### Environmental Constraints
-- Protected Areas (National Parks, AONBs, etc.)
-- Sites of Special Scientific Interest (SSSI)
-- Special Areas of Conservation (SAC)
-- Special Protection Areas (SPA)
-- Ancient Woodland Inventory
-- Ramsar Sites
-- National Nature Reserves (NNR)
-
-### Opportunity Layers
-- **National Habitat Networks Combined:** Network Enhancement Zones, Fragmentation Action Zones, Restorable Habitat
-- **Provisional Agricultural Land Classification (ALC):** Grade 1-5 soil quality
-- **Chalk Rivers:** Protected chalk stream habitats
+This tool provides a comprehensive analysis framework for:
+- **Constraint Mapping**: Identifies protected areas (AONI, SSSI, SAC, SPA, Ancient Woodland, Ramsar, NNR)
+- **BNG Opportunity Scoring**: 3-factor model (Location + Soil + Water) for habitat creation potential
+- **NDVI Analysis**: Multi-temporal vegetation health assessment with trend analysis
+- **Interactive Visualization**: Click-to-inspect hexagon analysis with RGB change detection
 
 ## 🚀 Features
 
-- ✅ **Interactive Map:** Click-to-analyze hexagonal grid (H3 resolution 8-10)
-- ✅ **Constraint Checking:** Automatic detection of environmental/heritage overlaps
-- ✅ **BNG Scoring:** Comprehensive percentage-based habitat potential assessment
-- ✅ **Detailed Reports:** Per-hexagon breakdown with explanations
-- ✅ **Layer Management:** Toggle visibility of all data layers
-- ✅ **Export Ready:** Analysis results available for further processing
+### 1. Hexagonal Grid Analysis
+- Dynamic H3 hexagon generation based on zoom level
+- Click any hexagon to view detailed analysis
+- Color-coded BNG potential ratings (Exceptional → Very Low)
 
-## 📦 Requirements
+### 2. Environmental Constraint Detection
+- **Protected Areas**: AONI, SSSI, SAC, SPA
+- **Ancient Woodland**: Irreplaceable habitat identification
+- **Ramsar Sites**: Wetland protection zones
+- **National Nature Reserves**: NNR overlap detection
 
-```python
-geemap
+### 3. BNG Habitat Potential Scoring (0-100%)
+| Factor | Points | Weight |
+|--------|--------|--------|
+| 📍 Location (Network Enhancement Zone) | 1-10 pts | ~55% max |
+| 🌱 Soil (Agricultural Land Classification) | 0-5 pts | ~28% max |
+| 💧 Water (Chalk River Proximity) | 0-3 pts | ~17% max |
+
+**Formula**: `(Location + Soil + Water) / 18 × 100%`
+
+### 4. NDVI Historical Analysis
+- **Multi-year data**: 2019 to present
+- **Seasonal analysis**: Summer (Jun-Aug) & Winter (Dec-Feb)
+- **Trend detection**: Increasing, Declining, or Stable
+- **RGB Change Map**: 
+  - Red = 5 years ago
+  - Green = 2 years ago  
+  - Blue = Current year
+
+## 📋 Requirements
+
+### Python Dependencies
+```
 earthengine-api
+geemap
 h3
 ipywidgets
 ipyleaflet
+numpy
 ```
 
-## 🔧 Setup
+### Google Earth Engine
+- Valid GEE account with project access
+- Authenticated Earth Engine session
 
-1. **Install Dependencies:**
-   ```bash
-   pip install geemap earthengine-api h3 ipywidgets ipyleaflet
-   ```
+## 🛠️ Installation
 
-2. **Authenticate with Google Earth Engine:**
-   ```python
-   import ee
-   ee.Authenticate()
-   ee.Initialize(project='your-project-id')
-   ```
+1. **Clone the repository**
+```bash
+git clone https://github.com/YOUR_USERNAME/England_HabitatBank_Potential_v1.git
+cd England_HabitatBank_Potential_v1
+```
 
-3. **Run the Notebook:**
-   Open `map.ipynb` in Jupyter Notebook or JupyterLab
+2. **Create conda environment** (recommended)
+```bash
+conda create -n habitat_bank python=3.10
+conda activate habitat_bank
+```
 
-## 📖 Usage
+3. **Install dependencies**
+```bash
+pip install earthengine-api geemap h3 ipywidgets ipyleaflet numpy
+```
 
-1. **Draw a Polygon:** Use the drawing tools to define your area of interest
-2. **Run Analysis:** Execute the analysis cell to check constraints
-3. **View Results:** Hexagons are color-coded by BNG potential percentage
-4. **Click for Details:** Click any hexagon for detailed breakdown
-5. **Export Data:** Results can be exported for further analysis
+4. **Authenticate Google Earth Engine**
+```bash
+earthengine authenticate
+```
 
-## 🎯 Example: Perfect Site
+5. **Configure your GEE project**
+Update the project ID in `map.ipynb`:
+```python
+ee.Initialize(project='your-gee-project-id')
+```
 
-**NEZ1 + Grade 5 Soil + Chalk River = 100% Habitat Potential**
-- Location: 10 pts (Network Enhancement Zone 1)
-- Soil: 5 pts (Grade 5 - very poor agricultural quality)
-- Water: 3 pts (Chalk River within 50m)
-- **Total: 18/18 = 100%** ✨
+## 📁 Project Structure
 
-## 📝 License
+```
+England_HabitatBank_Potential_v1/
+├── map.ipynb              # Main interactive notebook
+├── README.md              # This file
+├── LICENSE                # MIT License
+└── requirements.txt       # Python dependencies (optional)
+```
 
-This project uses data from Natural England and other UK government sources. Please ensure compliance with respective data licenses.
+## 🎯 Usage
+
+1. **Open Jupyter Notebook**
+```bash
+jupyter notebook map.ipynb
+```
+
+2. **Run the main cell** (Cell 7) to initialize the map
+
+3. **Draw an analysis area**
+   - Select the Pentagon ⬠ tool
+   - Draw a polygon on the map
+   - Wait for analysis to complete
+
+4. **Inspect hexagons**
+   - Click any hexagon to view detailed BNG analysis
+   - Use the Season dropdown to toggle Summer/Winter NDVI
+   - Expand "All Years" for historical data
+
+## 🗺️ Data Sources
+
+| Dataset | Source | Usage |
+|---------|--------|-------|
+| Protected Areas (AONI) | Natural England | Constraint mapping |
+| SSSI | Natural England | Constraint mapping |
+| SAC/SPA | Natural England | Constraint mapping |
+| Ancient Woodland | Natural England | Constraint mapping |
+| National Habitat Networks | Natural England | BNG location scoring |
+| Agricultural Land Classification | Natural England | Soil quality scoring |
+| Chalk Rivers | Environment Agency | Water bonus scoring |
+| Sentinel-2 SR | ESA/Copernicus | NDVI analysis |
+
+## 📊 Interpreting Results
+
+### BNG Potential Ratings
+
+| Rating | Score | Color | Interpretation |
+|--------|-------|-------|----------------|
+| Exceptional | ≥83% | 🟣 Purple | Prime habitat creation sites |
+| Very High | 67-83% | 🔴 Red | Excellent opportunity |
+| High | 50-67% | 🟠 Orange | Good potential |
+| Moderate | 33-50% | 🟡 Yellow | Fair opportunity |
+| Low | 17-33% | 🟢 Green | Limited potential |
+| Very Low | 0-17% | 🔵 Blue | Minimal suitability |
+
+### NDVI RGB Change Map
+
+| Color | Meaning |
+|-------|---------|
+| Red tones | Vegetation decline (was higher 5 years ago) |
+| Blue tones | Vegetation increase (healthier now) |
+| Green tones | Peak vegetation 2 years ago |
+| White | Stable high NDVI |
+| Dark | Stable low NDVI |
+
+## ⚠️ Known Issues
+
+- Some datasets (SSSI, SAC, SPA, Ramsar, NNR) have coordinate shift issues in visualization but work correctly for overlap analysis
+- Summer 2026 NDVI may show N/A if satellite data is not yet available
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 🤝 Contributing
 
-Contributions, issues, and feature requests are welcome!
+Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## 📧 Contact
 
-For questions or collaboration opportunities, please open an issue.
+For questions or feedback, please open an issue on GitHub.
 
 ---
 
-**Note:** This tool is for preliminary assessment only. Detailed ecological surveys and professional consultation are required for actual habitat creation projects.
-
+**Disclaimer**: This tool is for preliminary assessment purposes only. Professional ecological surveys should be conducted before any habitat creation projects.
